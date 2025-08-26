@@ -19,3 +19,5 @@ EXPOSE 3000
 
 # Arranca el servidor de desarrollo
 CMD ["pnpm", "dev"]
+
+#Ver que se puede engendrar de aquí
