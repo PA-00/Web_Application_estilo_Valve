@@ -1,0 +1,79 @@
+services:
+
+  # ===============================
+  # BACKEND (FastAPI, Django, etc.)
+  # ===============================
+
+  backend:
+    build: ./Valve-Backend
+    container_name: valve_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./Valve-Backend:/app
+    depends_on:
+      - db
+    env_file: .env   # credenciales de DB
+
+
+  # ==================================================
+  # FRONTEND - Producción (Nginx sirve build estático)
+  # ==================================================
+
+
+  # Producción: frontend servido con Nginx
+  frontend:
+    build: ./Valve-Frontend
+    container_name: valve_frontend
+    ports:
+      - "8080:80" # Nginx expone 80, mapeo al 8080 en host
+    # Antiguas funciones CRA
+    #volumes:
+    #  - ./Valve-Frontend:/app
+    #stdin_open: true
+    #tty: true
+    depends_on:
+      - backend
+
+  # =========================================
+  # FRONTEND - Desarrollo (Node + hot reload)
+  # =========================================
+
+  # Desarrollo: frontend con servidor de desarrollo
+  frontend_dev:
+    build:
+      context: ./Valve-Frontend
+      dockerfile: Dockerfile.dev # Dockerfile especial para desarrollo
+    container_name: valve_frontend_dev
+    working_dir: /app
+    volumes:
+      - ./Valve-Frontend:/app     # Código fuente
+      - /app/node_modules         # Evita conflictos entre host y contenedor
+    ports:
+      - "3000:3000"               # Puerto para el servidor de desarrollo
+    depends_on:
+      - backend
+
+  # =====================
+  # BASE DE DATOS
+  # =====================
+
+  db:
+    image: postgres:16
+    container_name: valve_backend_db
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: apppass
+      POSTGRES_DB: appdb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+
+# =====================
+# VOLUMES
+# =====================
+
+volumes:
+  pgdata:
