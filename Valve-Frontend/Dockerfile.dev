@@ -1,0 +1,21 @@
+FROM node:22.18.0
+
+WORKDIR /app
+
+# Copiamos dependencias primero para aprovechar cache de Docker
+
+#instalando pnpm globalmente
+RUN npm install -g pnpm   
+
+COPY package.json ./ 
+#pnpm-lock.yaml ./  
+
+RUN pnpm install
+
+# Copiamos el resto del proyecto
+COPY . .
+
+EXPOSE 3000
+
+# Arranca el servidor de desarrollo
+CMD ["pnpm", "dev"]
